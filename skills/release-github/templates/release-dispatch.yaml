@@ -1,0 +1,126 @@
+# Manual release: Actions → "Release" → Run workflow on main. Reads the version from package.json, refuses
+# if tag v<version> exists, builds, creates the tag at the built commit and
+# publishes the release with the CHANGELOG.md section from "release.sh prepare".
+# Tags created with GITHUB_TOKEN do not trigger other workflows, so everything
+# that must happen for a release lives in this workflow.
+#
+# Secrets/variables: TODO (e.g. PROD_API_KEY, vars.PROD_API_BASE_URL,
+# SLACK_BOT_TOKEN + vars.SLACK_CHANNEL_ID if notifications are pasted in).
+name: Release
+run-name: Release from ${{ github.ref_name }}
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest   # TODO(user): runner
+    permissions:
+      contents: write                    # tag creation
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      date: ${{ steps.version.outputs.date }}
+      asset: ${{ steps.package.outputs.asset }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Read version and refuse existing tags
+        id: version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          [[ "${GITHUB_REF_NAME}" == main ]] || { echo "::error::Run the release on main"; exit 1; }
+          version="$(jq -r .version package.json)"      # TODO: version source
+          ci/release.sh notes "v${version}" > /dev/null  # fails if CHANGELOG.md has no section
+          if gh api "repos/${{ github.repository }}/git/refs/tags/v${version}" --silent 2>/dev/null; then
+            echo "::error::Tag v${version} already exists - bump the version first"
+            exit 1
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "date=$(date +'%B %d, %Y')" >> "$GITHUB_OUTPUT"
+
+      # Fail early, naming the missing value, instead of shipping a broken build.
+      - name: Validate required secrets and variables
+        shell: bash
+        run: |
+          check_var() { [[ -n "$2" ]] || { echo "::error::Required $1 is not set"; exit 1; }; }
+          # check_var PROD_API_BASE_URL "${{ vars.PROD_API_BASE_URL }}"
+          # check_var PROD_API_KEY      "${{ secrets.PROD_API_KEY }}"
+
+      # TODO: setup toolchain, install, build
+      - name: Build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package
+        id: package
+        shell: bash
+        run: |
+          asset="myapp-v${{ steps.version.outputs.version }}.zip"   # TODO: name
+          (cd out && zip -r "../${asset}" .)
+          echo "asset=${asset}" >> "$GITHUB_OUTPUT"
+
+      - name: Create tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "repos/${{ github.repository }}/git/refs" \
+            -f ref="refs/tags/v${{ steps.version.outputs.version }}" -f sha="$GITHUB_SHA"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-asset
+          path: ${{ steps.package.outputs.asset }}
+          retention-days: 1
+
+  changelog:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      body: ${{ steps.notes.outputs.body }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Release notes from CHANGELOG.md
+        run: ci/release.sh notes "v${{ needs.build.outputs.version }}" > RELEASE_BODY.md
+
+      - name: Fail on empty notes
+        id: notes
+        shell: bash
+        run: |
+          if [[ -z "$(tr -d '[:space:]' < RELEASE_BODY.md)" ]]; then
+            echo "::error::Release notes are empty"; exit 1
+          fi
+          { echo 'body<<__NOTES_EOF__'; cat RELEASE_BODY.md; echo '__NOTES_EOF__'; } >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: [build, changelog]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-asset
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.build.outputs.version }}
+          name: "Release v${{ needs.build.outputs.version }} (${{ needs.build.outputs.date }})"
+          body: ${{ needs.changelog.outputs.body }}
+          files: ${{ needs.build.outputs.asset }}
+          draft: false
+          prerelease: false

@@ -1,0 +1,55 @@
+# Slack notification steps. Paste the
+# failure step at the end of the build job and both steps at the end of the
+# release job. Needs secrets.SLACK_BOT_TOKEN and vars.SLACK_CHANNEL_ID.
+# Inside the build job use steps.<id>.outputs.* instead of needs.build.outputs.*
+# and guard missing values: ${{ steps.version.outputs.version || 'N/A' }}.
+
+      - name: Slack - release published
+        if: success()
+        uses: slackapi/slack-github-action@v3.0.1
+        with:
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          errors: 'true'
+          payload: |
+            channel: ${{ vars.SLACK_CHANNEL_ID }}
+            text: "🚀 New Release Published!"
+            blocks:
+              - type: header
+                text: { type: plain_text, text: "🚀 New Release Published!", emoji: true }
+              - type: section
+                fields:
+                  - type: mrkdwn
+                    text: "*Version:*\nv${{ needs.build.outputs.version }}"
+                  - type: mrkdwn
+                    text: "*Date:*\n${{ needs.build.outputs.date }}"
+              - type: actions
+                elements:
+                  - type: button
+                    text: { type: plain_text, text: "View Release", emoji: true }
+                    url: "${{ github.server_url }}/${{ github.repository }}/releases/tag/v${{ needs.build.outputs.version }}"
+                    style: primary
+
+      - name: Slack - failed
+        if: failure()
+        uses: slackapi/slack-github-action@v3.0.1
+        with:
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          errors: 'true'
+          payload: |
+            channel: ${{ vars.SLACK_CHANNEL_ID }}
+            text: "❌ Release Failed!"
+            blocks:
+              - type: header
+                text: { type: plain_text, text: "❌ Release Failed!", emoji: true }
+              - type: section
+                text:
+                  type: mrkdwn
+                  text: "Release of v${{ needs.build.outputs.version || 'N/A' }} failed. Check the workflow run."
+              - type: actions
+                elements:
+                  - type: button
+                    text: { type: plain_text, text: "View Workflow Run", emoji: true }
+                    url: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+                    style: danger

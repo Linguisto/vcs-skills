@@ -1,0 +1,55 @@
+# PR checks (repo-setup skill): Conventional Commits, lints, tests on every pull request.
+# Put it in .github/workflows/ - on Forgejo too, which runs that folder natively.
+# The job names below become required status checks in the branch protection of main
+# (team mode: and develop), so keep them stable once set.
+# Every TODO is the user's call (runners, containers, commands): copy from existing workflows.
+name: PR checks
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  commits:
+    name: Conventional commits
+    runs-on: ubuntu-latest   # TODO(user): runner/container
+    steps:
+      - uses: actions/checkout@v4   # match the version the repo's other workflows use
+        with:
+          persist-credentials: false
+          fetch-depth: 0        # the base branch must be present for the range
+      - name: Check commit messages
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: ci/commits.sh range "$BASE_SHA" "$HEAD_SHA"   # commits.sh from the gitflow skill
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest   # TODO(user): runner/container
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # TODO: toolchain setup and the project's own lint/format checks, failing on warnings, e.g.
+      #   npm ci && npm run lint && npm run format:check
+      #   pip install ruff && ruff check . && ruff format --check .
+      #   golangci-lint run
+      #   cargo clippy --all-targets -- -D warnings && cargo fmt --check
+      - name: Lint
+        run: 'echo "TODO(user): lint commands" && exit 1'
+
+  test:
+    name: Test
+    # Delete this job if another workflow already runs the tests on pull_request
+    # (then require that workflow's check name instead).
+    runs-on: ubuntu-latest   # TODO(user): runner/container
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test
+        run: 'echo "TODO(user): test commands" && exit 1'

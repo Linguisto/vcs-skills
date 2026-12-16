@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Check release tags before they are pushed: tag matches the version file, stable
+# tags are on main (prereleases may sit on any branch), and the
+# CHANGELOG.md has a section for the tag. CI runs the same check ("release.sh check"),
+# so a push made without this hook still fails there.
+# Enable once per clone:  git config core.hooksPath .githooks
+
+release_sh="$(git rev-parse --show-toplevel)/ci/release.sh"   # TODO: path to release.sh
+# Maintenance level (stable tags also on release/X.Y):
+# export RELEASE_BRANCHES='^(main|release/[0-9]+\.[0-9]+)$'
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_ref" in
+    refs/tags/v*) "$release_sh" check-tag "${local_ref#refs/tags/}" "$local_sha" || exit 1 ;;
+  esac
+done
+exit 0

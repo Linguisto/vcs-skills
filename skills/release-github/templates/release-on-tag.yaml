@@ -1,0 +1,110 @@
+# Release workflow on GitHub, triggered only by pushing a version tag.
+#
+#   vX.Y.Z tag on main                    release
+#   vX.Y.Z-alpha/beta/rc.N tag, any branch  prerelease
+# ci/release.sh (release-flow skill) checks version file vs tag and the branch;
+# .githooks/pre-push runs the same check before the push. Notes come from the git-cliff
+# action (cliff.toml). Re-running updates the existing release. Standard: repo-setup skill.
+# TODO: list required secrets/variables here.
+name: Release
+run-name: ${{ github.ref_name }} release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest   # TODO(user): runner - copy from the repo's other workflows
+    outputs:
+      isRelease: ${{ steps.check.outputs.isRelease }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # all branches + tags: "is the tag on main?", git-cliff
+          fetch-tags: true
+      - name: Install git-cliff   # drop if notes always come from CHANGELOG.md
+        run: pipx install git-cliff
+      - name: Check
+        id: check
+        env:
+          CLIFF_REMOTE_URL: ${{ github.server_url }}/${{ github.repository }}
+          # RELEASE_BRANCHES: '^(main|support/[0-9]+\.[0-9]+)$'   # gitflow maintenance add-on only
+        run: ci/release.sh check
+
+  # TODO: build matrix, or delete this job (and the download/checksum steps) for a notes-only release.
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [default]          # TODO: e.g. PlatformIO envs, OS/arch pairs
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ${{ matrix.target }}
+        run: |
+          mkdir -p output
+          # TODO: build, then copy into output/ with the version in the name, e.g.
+          # cp .pio/build/${{ matrix.target }}/firmware.bin "output/myproj-${{ matrix.target }}-${GITHUB_REF_NAME}.bin"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: output/*
+
+  release:
+    needs: [check, build]
+    if: needs.check.outputs.isRelease == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # git-cliff needs the history and tags
+          fetch-tags: true
+
+      - name: Release notes (git-cliff)
+        id: cliff
+        uses: orhun/git-cliff-action@v4
+        with:
+          config: cliff.toml
+          # stable tag: its own commits; prerelease: everything since the last stable tag
+          args: >-
+            ${{ needs.check.outputs.prerelease == 'true'
+                && format('--unreleased --tag {0} --strip header', github.ref_name)
+                || '--current --strip header' }}
+        env:
+          GITHUB_REPO: ${{ github.repository }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Release body and checksums
+        shell: bash
+        env:
+          NOTES: ${{ steps.cliff.outputs.content }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "${NOTES}" > RELEASE_BODY.md
+          if [[ -d artifacts ]]; then
+            find artifacts -type f -exec sha256sum {} + | sed 's|  artifacts/[^/]*/|  |' > CHECKSUMS.txt
+            { echo; echo '### Checksums'; echo '```'; cat CHECKSUMS.txt; echo '```'; } >> RELEASE_BODY.md
+          fi
+          cat RELEASE_BODY.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}          # TODO: e.g. "MyProject ${{ github.ref_name }}"
+          tag_name: ${{ github.ref_name }}
+          body_path: RELEASE_BODY.md
+          prerelease: ${{ needs.check.outputs.prerelease == 'true' }}
+          files: |
+            artifacts/**/*
+            CHECKSUMS.txt
