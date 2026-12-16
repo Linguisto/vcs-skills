@@ -7,7 +7,7 @@ their epic) and comes back through a PR.
 
 - CI, hooks and forge settings: **repo-setup** (solo column). PR checks must also run on PRs
   into `epic/**`, or story PRs merge untested.
-- `CLAUDE.md`: the `Branching model: solo (...)` line from SKILL.md.
+- `CLAUDE.md`: record `Branching model: solo`.
 
 ## Daily flow
 

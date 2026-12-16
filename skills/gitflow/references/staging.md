@@ -21,7 +21,7 @@ since the rc, the code is identical; re-run tests only if anything else changed.
 
 ## Repo files
 
-- `templates/deploy.yaml` next to the other workflows; set its staging trigger to `main`
+- [deploy template](../templates/deploy.yaml) next to the other workflows; set its staging trigger to `main`
   (solo) or `'release/**'` (team). Deploy steps, runners, secrets and targets are `TODO(user)`.
 - Release CI (release-forgejo / release-github) stays separate from deployment, so publishing
   and deploying can fail and be re-run independently.

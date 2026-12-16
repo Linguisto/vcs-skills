@@ -1,24 +1,22 @@
 # VCS skills
 
-Project-installable skills for Git workflows, repository setup and release automation.
+| Skill | Size with resources | What it does |
+| --- | ---: | --- |
+| [fjord-cli](skills/fjord-cli/SKILL.md) | 2.2 KiB | Manage Forgejo and Gitea branches, PRs, issues, Actions and releases with Fjord. |
+| [gitflow](skills/gitflow/SKILL.md) | 15.9 KiB | Choose branches and PR targets, prepare Conventional Commits and merge PRs. |
+| [release-flow](skills/release-flow/SKILL.md) | 21.9 KiB | Prepare SemVer releases, changelogs and tag checks. |
+| [release-forgejo](skills/release-forgejo/SKILL.md) | 8.2 KiB | Publish releases and build artifacts with Forgejo Actions. |
+| [release-github](skills/release-github/SKILL.md) | 11.8 KiB | Publish releases and build artifacts with GitHub Actions. |
+| [repo-setup](skills/repo-setup/SKILL.md) | 7.4 KiB | Configure or audit CI, Git hooks and branch protection. |
 
-| Skill | Purpose |
-| --- | --- |
-| [gitflow](skills/gitflow/SKILL.md) | Branching, commit preparation and PR merge policy |
-| [forgejo-fj](skills/forgejo-fj/SKILL.md) | Forgejo and Gitea operations with Fjord |
-| [repo-setup](skills/repo-setup/SKILL.md) | Repository configuration, protection and CI |
-| [release-flow](skills/release-flow/SKILL.md) | Versioning, release scripts and Git hooks |
-| [release-forgejo](skills/release-forgejo/SKILL.md) | Forgejo release workflows |
-| [release-github](skills/release-github/SKILL.md) | GitHub release workflows |
-
-Install the skills your project needs from its root. For example:
+## Install all skills
 
 ```sh
-npx --yes skills@1.11.0 add Linguisto/vcs-skills --project --skill gitflow --agent codex claude-code --gitignore --yes
+npx skills add Linguisto/vcs-skills --all
 ```
 
-Commit the generated lockfile and ignore rules to reproduce the installation:
+## Install one skill
 
 ```sh
-npx --yes skills@1.11.0 install --frozen-lockfile
+npx skills add Linguisto/vcs-skills --skill gitflow
 ```
