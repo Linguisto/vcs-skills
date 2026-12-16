@@ -4,12 +4,12 @@
 
 | Resource | Destination |
 | --- | --- |
-| [release.sh](../scripts/release.sh) and [commits.sh](../scripts/commits.sh) | `ci/` |
+| [release.sh](../scripts/release.sh) | `ci/` |
 | [cliff.toml](../templates/cliff.toml) | Repo root. Configure the repository URL. |
 | [CHANGELOG.md](../templates/CHANGELOG.md) | Repo root if the project has no changelog |
-| [commit-msg](../templates/githooks/commit-msg) and [pre-push](../templates/githooks/pre-push) | `.githooks/`. Make them executable and document `git config core.hooksPath .githooks`. |
+| [pre-push](../templates/githooks/pre-push) | `.githooks/`. Make it executable and document `git config core.hooksPath .githooks`. |
 
-Adjust paths if the repo already keeps CI scripts and hooks elsewhere. The tools need Bash and Git, git-cliff for generated notes and version bumps, and jq for JSON version files. The hook accepts temporary fixups. The PR range check rejects them.
+Adjust paths if the repo already keeps CI scripts and hooks elsewhere. The tools need Bash and Git, git-cliff for generated notes and version bumps, and jq for JSON version files. The Conventional Commits check and its `commit-msg` hook come from `gitflow`.
 
 ## Commands and environment
 

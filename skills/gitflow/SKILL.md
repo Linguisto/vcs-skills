@@ -30,6 +30,6 @@ Use short kebab-case slugs. Branch names describe the work. Commit types describ
 
 - [Solo workflow](references/solo.md) or [team workflow](references/team.md) for mode setup, integration and release branches.
 - [Epics and stacked PRs](references/epics.md) when tasks depend on one another.
-- [Conventional Commits and versioning](references/versioning.md) for commit subjects and release bumps.
+- [Conventional Commits and versioning](references/versioning.md) for commit subjects, the commit check script and hook, and release bumps.
 - [Staging](references/staging.md) and [maintenance](references/maintenance.md) when the repo runs a staging environment or maintains an older release line.
 - Use `repo-setup` to configure PR checks or apply this policy on the forge. Use `release-flow` to prepare and cut a release.

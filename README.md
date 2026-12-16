@@ -7,11 +7,11 @@ scripts, hooks, and CI templates for GitHub and Forgejo releases.
 | Skill | Size with resources | Dependencies | What it does |
 | --- | ---: | --- | --- |
 | [fjord-cli](skills/fjord-cli/SKILL.md) | 2.2 KiB | — | Manage Forgejo and Gitea branches, PRs, issues, Actions and releases with Fjord. |
-| [gitflow](skills/gitflow/SKILL.md) | 15.9 KiB | — | Choose branches and PR targets, prepare Conventional Commits and merge PRs. |
-| [release-flow](skills/release-flow/SKILL.md) | 21.9 KiB | — | Prepare SemVer releases, changelogs and tag checks. |
+| [gitflow](skills/gitflow/SKILL.md) | 19.0 KiB | — | Choose branches and PR targets, prepare Conventional Commits and merge PRs. |
+| [release-flow](skills/release-flow/SKILL.md) | 19.3 KiB | — | Prepare SemVer releases, changelogs and tag checks. |
 | [release-forgejo](skills/release-forgejo/SKILL.md) | 8.2 KiB | [release-flow](skills/release-flow/SKILL.md) | Publish releases and build artifacts with Forgejo Actions. |
 | [release-github](skills/release-github/SKILL.md) | 11.8 KiB | [release-flow](skills/release-flow/SKILL.md) | Publish releases and build artifacts with GitHub Actions. |
-| [repo-setup](skills/repo-setup/SKILL.md) | 7.4 KiB | [release-flow](skills/release-flow/SKILL.md) | Configure or audit CI, Git hooks and branch protection. |
+| [repo-setup](skills/repo-setup/SKILL.md) | 7.6 KiB | [gitflow](skills/gitflow/SKILL.md) | Configure or audit CI, Git hooks and branch protection. |
 
 ## Install all skills
 
