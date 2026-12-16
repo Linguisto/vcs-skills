@@ -1,5 +1,5 @@
 ---
-name: forgejo-fj
+name: fjord-cli
 description: Use Fjord (fj) for Forgejo or Gitea pull requests, remote branches, issues, Actions, releases, and repository settings.
 ---
 

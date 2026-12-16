@@ -1,6 +1,6 @@
 # Forge settings: commands (repo-setup)
 
-Replace `OWNER/REPO` with the repository from its Git remote. Read current settings and apply only the changes authorized for that repository.
+Replace `OWNER/REPO` with the repository from its Git remote. Use `gh` for GitHub and `fj` for Forgejo or Gitea. See `fjord-cli` for Fjord usage. Read current settings and apply only the changes authorized for that repository.
 
 | Setting | Solo | Team |
 | --- | --- | --- |
