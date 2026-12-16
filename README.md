@@ -11,13 +11,13 @@ Project-installable skills for Git workflows, repository setup and release autom
 | [release-forgejo](skills/release-forgejo/SKILL.md) | Forgejo release workflows |
 | [release-github](skills/release-github/SKILL.md) | GitHub release workflows |
 
-Install the skills your project needs from its root. For example:
+From your project root, choose the skills you need and pin a published tag:
 
 ```sh
-npx --yes skills@1.11.0 add Linguisto/vcs-skills --project --skill gitflow --agent codex claude-code --gitignore --yes
+npx --yes skills@1.11.0 add Linguisto/vcs-skills@v0.1.0 --project --skill gitflow --agent codex claude-code --gitignore --yes
 ```
 
-Commit the generated lockfile and ignore rules to reproduce the installation:
+Commit `skills-lock.json` and the generated ignore rules. Restore the install in a fresh checkout:
 
 ```sh
 npx --yes skills@1.11.0 install --frozen-lockfile

@@ -1,8 +1,16 @@
 # Forge settings: commands (repo-setup)
 
-Replace OWNER/REPO. The Forgejo commands use `fj` (Fjord, see the forgejo-fj skill). Read the
-current state before changing anything, and apply protection, merge styles and approvals only
-when the user says so for that repo (delete-after-merge is the standing exception).
+Replace `OWNER/REPO` with the repository from its Git remote. Read current settings and apply only the changes authorized for that repository.
+
+| Setting | Solo | Team |
+| --- | --- | --- |
+| Protected branches | `main` | `main` and `develop` |
+| Default branch | `main` | `develop` |
+| Approvals | 0 | 1, dismiss stale approvals and block rejected reviews |
+| Status checks | Require existing PR job contexts | Same, plus block merges on outdated branches |
+| Merge policy and branch cleanup | Follow `gitflow` and enable deletion of merged head branches | Same |
+
+Keep short-lived branches deletable. Use the existing owner bypass policy for rare direct follow-ups and release commits.
 
 ## Forgejo
 

@@ -20,7 +20,7 @@ from `main`.
 - **Cut a release (to staging):** when `develop` holds what the next release should contain,
   `git switch -c release/1.5.0 develop && git push -u origin release/1.5.0`. The open release
   branch is what the staging environment runs (deploy on push to `release/**`, see
-  `staging.md`). Keep one release branch open at a time; feature work continues on `develop`.
+  [staging](staging.md)). Keep one release branch open at a time; feature work continues on `develop`.
 - **Stabilize:** only fixes and docs go into the release branch: `feature/<slug>` from
   `release/1.5.0` with `fix:` commits → PR into `release/1.5.0`. Optional candidates: tag
   `v1.5.0-rc.N` on the release branch; release CI publishes a prerelease.
@@ -42,14 +42,14 @@ from `main`.
   branch `develop`, 1 approval, PR checks on `main`, `develop`, `release/**`, `epic/**`). No
   rule on `release/*`: it must be deletable after its merge. `release.sh`'s `MAIN_BRANCH`
   stays `main`.
-- Staging deploy: `templates/deploy.yaml` with `release/**` as the staging trigger.
-- **CODEOWNERS** (`templates/CODEOWNERS`): GitHub `.github/CODEOWNERS`; Forgejo `CODEOWNERS` in
+- Staging deploy: [deploy template](../templates/deploy.yaml) with `release/**` as the staging trigger.
+- [CODEOWNERS example](../templates/CODEOWNERS): GitHub `.github/CODEOWNERS`; Forgejo `CODEOWNERS` in
   the root, `docs/` or `.forgejo/`. Map areas only where ownership really differs.
-- **PR template** (`templates/pull_request_template.md`): `.github/pull_request_template.md`,
+- [PR template](../templates/pull_request_template.md): `.github/pull_request_template.md`,
   which Forgejo reads too.
 - **CONTRIBUTING.md**: branch types and their targets, the release path, Conventional Commits,
   local cleanup before the PR, merge commits, who releases. Link it from the README.
-- `CLAUDE.md`: the `Branching model: team (...)` line from SKILL.md.
+- Record `Branching model: team` in `CLAUDE.md` and mirror it in `CONTRIBUTING.md` when present.
 
 ## Switching a solo repo to team
 
