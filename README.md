@@ -1,5 +1,9 @@
 # VCS skills
 
+Reusable skills for Codex, Claude Code, and other coding agents. Install them
+in your projects to keep Git and pull request workflows consistent and reuse
+scripts, hooks, and CI templates for GitHub and Forgejo releases.
+
 | Skill | Size with resources | What it does |
 | --- | ---: | --- |
 | [fjord-cli](skills/fjord-cli/SKILL.md) | 2.2 KiB | Manage Forgejo and Gitea branches, PRs, issues, Actions and releases with Fjord. |
