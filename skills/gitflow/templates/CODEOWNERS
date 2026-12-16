@@ -1,0 +1,9 @@
+# Who reviews what. Last matching pattern wins.
+# GitHub: .github/CODEOWNERS   Forgejo: CODEOWNERS, docs/CODEOWNERS or .forgejo/CODEOWNERS
+# Only map areas whose ownership really differs; "* @owner" alone adds nothing.
+
+# TODO: replace with real paths and users/teams
+# /ci/            @release-maintainer
+# /.forgejo/      @release-maintainer
+# /.github/       @release-maintainer
+# /docs/          @docs-owner

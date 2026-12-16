@@ -1,0 +1,55 @@
+# Deployments for the staging add-on: environments are promoted by refs, not branches.
+#   merge to main (solo) / push to release/X.Y.Z (team) -> staging
+#   tag vX.Y.Z-rc.N        -> uat           (delete the job if there is no UAT)
+#   tag vX.Y.Z             -> production
+# Separate from release CI, so publishing and deploying can be re-run independently.
+# Everything environment-specific is TODO(user): runners, secrets, targets, commands.
+name: Deploy
+run-name: deploy ${{ github.ref_name }}
+
+on:
+  push:
+    branches: [main]         # team mode: ['release/**']
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    if: github.ref == 'refs/heads/main'   # team mode: startsWith(github.ref, 'refs/heads/release/')
+    runs-on: ubuntu-latest   # TODO(user)
+    environment: staging     # GitHub: environment secrets/protection; ignored by Forgejo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Deploy to staging
+        run: |
+          echo "TODO(user): build and deploy ${GITHUB_SHA} to staging"
+
+  uat:
+    if: startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, '-rc')
+    runs-on: ubuntu-latest   # TODO(user)
+    environment: uat
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Deploy to UAT
+        run: |
+          echo "TODO(user): deploy ${GITHUB_REF_NAME} to UAT"
+
+  production:
+    # Stable tags only (no '-' suffix). Prefer deploying the artifact the release
+    # workflow published for this tag over rebuilding.
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest   # TODO(user)
+    environment: production  # GitHub: add required reviewers here for a manual gate
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Deploy to production
+        run: |
+          echo "TODO(user): deploy ${GITHUB_REF_NAME} to production"

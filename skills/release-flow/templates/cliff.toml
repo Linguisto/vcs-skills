@@ -1,0 +1,74 @@
+# git-cliff configuration (https://git-cliff.org/docs/configuration)
+#   next version:        git-cliff --bumped-version
+#   notes for a tag:     git-cliff --current --offline --strip header
+#   upcoming section:    git-cliff --unreleased --tag vX.Y.Z --offline --strip header
+# release.sh wraps these. CI sets CLIFF_REMOTE_URL=${{ github.server_url }}/${{ github.repository }}.
+# Always --offline outside GitHub (remote PR lookups 404 and panic on Forgejo).
+
+[git]
+conventional_commits = true
+# Non-conventional commits are dropped. If MOST commits are non-conventional the
+# changelog is EMPTY - use a curated CHANGELOG.md instead (see the skill).
+filter_unconventional = true
+filter_commits = true
+# Keep breaking commits even if a parser below would skip them.
+protect_breaking_commits = true
+# Stable tags only: prerelease tags (v1.2.0-rc.1) are not release boundaries, so the
+# v1.2.0 section covers the whole cycle and --bumped-version ignores them.
+tag_pattern = "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+
+# Normalize legacy GitHub squash subjects ("Feature/foo (#12)" -> "feat: foo (#12)")
+commit_preprocessors = [
+  { pattern = "^[Ff]eature/(.+) \\(#(\\d+)\\)", replace = "feat: ${1} (#${2})" },
+  { pattern = "^[Ff]ix/(.+) \\(#(\\d+)\\)", replace = "fix: ${1} (#${2})" },
+]
+
+# First match wins. "<!-- N -->" fixes the section order and is stripped in the body.
+commit_parsers = [
+  # Skip generated merge messages so the changelog lists the commits carrying the changes.
+  { message = "^Merge ", skip = true },
+  { message = "^chore\\(release\\)", skip = true },
+  { field = "breaking", pattern = "true", group = "<!-- 0 -->Breaking changes" },
+  { message = "^feat", group = "<!-- 1 -->Features" },
+  { message = "^fix", group = "<!-- 2 -->Fixed" },
+  { message = "^(refactor|perf)", group = "<!-- 3 -->Changed" },
+  { message = "^docs?", group = "<!-- 4 -->Documentation" },
+  { message = "^ci", group = "<!-- 5 -->CI" },
+  { message = "^(chore|build|test|style)", group = "<!-- 6 -->Miscellaneous" },
+  { message = "^revert", group = "<!-- 7 -->Reverted" },
+]
+
+[bump]
+# Semver for 0.x: a breaking change bumps the minor (0.3 -> 0.4), not to 1.0.
+# Going 1.0 is a decision: release.sh prepare 1.0.0
+features_always_bump_minor = true
+breaking_always_bump_major = false
+
+[changelog]
+header = ""
+
+body = """
+{%- macro remote_url() -%}
+  {{ get_env(name="CLIFF_REMOTE_URL", default="https://github.com/OWNER/REPO") }}
+{%- endmacro -%}
+
+## [{{ version }}]\
+{% if previous and previous.version %}({{ self::remote_url() }}/compare/{{ previous.version }}...{{ version }})\
+{% else %}({{ self::remote_url() }}/tree/{{ version }})\
+{% endif %} ({{ timestamp | date(format="%Y-%m-%d") }})
+
+{%- for group, commits in commits | group_by(attribute="group") %}
+{%- if commits | length > 0 %}
+
+### {{ group | striptags | trim }}
+{%- for commit in commits | unique(attribute="message") %}
+* {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message | split(pat="\n") | first | upper_first | trim }}{% if commit.remote.pr_number %} in [#{{ commit.remote.pr_number }}]({{ self::remote_url() }}/pull/{{ commit.remote.pr_number }}){% else %} ([{{ commit.id | truncate(length=7, end="") }}]({{ self::remote_url() }}/commit/{{ commit.id }})){% endif %}
+{%- endfor %}
+
+{%- endif %}
+{%- endfor %}
+
+"""
+
+footer = ""
+trim = true

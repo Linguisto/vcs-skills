@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Reject commit messages that are not Conventional Commits (fixup!/squash!/amend!,
+# merges and git reverts pass). PR CI runs the strict twin: ci/commits.sh range.
+# Enable once per clone:  git config core.hooksPath .githooks
+exec "$(git rev-parse --show-toplevel)/ci/commits.sh" msg "$1"   # TODO: path to commits.sh
